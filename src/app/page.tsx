@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { authOptions } from "../lib/auth";
 import { Card } from '../components/ui';
 import { LogoutButton } from "../components/LogoutButton";
+import { TestBackendButton } from "../components/TestBackendButton";
 import styles from './page.module.css';
 
 export default async function Home() {
@@ -30,6 +31,7 @@ export default async function Home() {
                 <header className={styles.header}>
                     <h1>Dashboard Overview</h1>
                     <p className={styles.subtitle}>Welcome back, here&apos;s what&apos;s happening today.</p>
+                    <TestBackendButton />
                 </header>
 
                 <div className={styles.grid}>

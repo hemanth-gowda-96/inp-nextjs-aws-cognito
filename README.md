@@ -1,36 +1,238 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NextAuth Cognito Integration with Go Backend
 
-## Getting Started
+A full-stack authentication system integrating Next.js 14 with AWS Cognito for authentication and a Go Fiber backend for API services.
 
-First, run the development server:
+## 🚀 Features
+
+- ✅ **AWS Cognito Authentication** - Secure OAuth 2.0 login flow
+- ✅ **Automatic Token Refresh** - Seamless session management without re-login
+- ✅ **Protected Routes** - Server-side session validation
+- ✅ **Go Backend API** - Lightweight Fiber service with Bearer token validation
+- ✅ **TypeScript** - Full type safety across the application
+- ✅ **Modern UI** - Glassmorphism design with animations
+
+## 📋 Prerequisites
+
+- Node.js 18+ and npm
+- Go 1.25+
+- AWS Cognito User Pool configured with:
+  - App Client with Client Secret
+  - OAuth 2.0 flows enabled
+  - Refresh token enabled
+
+## 🛠️ Setup
+
+### 1. Clone and Install Dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Install frontend dependencies
+npm install
+
+# Install backend dependencies
+cd backend
+go mod download
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure Environment Variables
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Create `.env.local` in the project root:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.local.example .env.local
+```
 
-## Learn More
+Fill in your Cognito credentials:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+COGNITO_CLIENT_ID=your_client_id
+COGNITO_CLIENT_SECRET=your_client_secret
+COGNITO_ISSUER=https://cognito-idp.{region}.amazonaws.com/{user-pool-id}
+NEXTAUTH_SECRET=your_random_secret_key
+NEXTAUTH_URL=http://localhost:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. Run the Application
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Terminal 1 - Frontend:**
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+**Terminal 2 - Backend:**
+```bash
+cd backend
+go run main.go
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Visit `http://localhost:3000` to see the application.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🏗️ Architecture
+
+### Frontend (Next.js 14)
+- **Framework**: Next.js 14 with App Router
+- **Auth**: NextAuth.js with Cognito provider
+- **Styling**: CSS Modules with custom design system
+- **API Client**: Axios for backend communication
+
+### Backend (Go Fiber)
+- **Framework**: Fiber v2
+- **Port**: 8080
+- **Auth**: Bearer token validation
+- **CORS**: Enabled for frontend access
+
+### Authentication Flow
+
+```
+┌──────────┐      ┌──────────┐      ┌─────────┐      ┌──────────┐
+│  Browser │─────▶│ NextAuth │─────▶│ Cognito │─────▶│ Go API   │
+│          │◀─────│          │◀─────│         │◀─────│          │
+└──────────┘      └──────────┘      └─────────┘      └──────────┘
+    │                  │                  │                │
+    │  1. Sign In      │                  │                │
+    │─────────────────▶│                  │                │
+    │                  │  2. OAuth Flow   │                │
+    │                  │─────────────────▶│                │
+    │                  │  3. Tokens       │                │
+    │                  │◀─────────────────│                │
+    │  4. Session      │                  │                │
+    │◀─────────────────│                  │                │
+    │                  │                  │                │
+    │  5. API Call     │                  │                │
+    │─────────────────▶│                  │                │
+    │                  │  6. Bearer Token │                │
+    │                  │─────────────────────────────────▶│
+    │                  │  7. User Data    │                │
+    │                  │◀─────────────────────────────────│
+    │  8. Response     │                  │                │
+    │◀─────────────────│                  │                │
+```
+
+## 🔐 Token Management
+
+### Access Token
+- **Lifetime**: 1 hour (default)
+- **Purpose**: API authorization
+- **Storage**: Encrypted httpOnly cookie
+- **Refresh**: Automatic before expiration
+
+### Refresh Token
+- **Lifetime**: 30 days (configurable in Cognito)
+- **Purpose**: Obtain new access tokens
+- **Storage**: Encrypted httpOnly cookie
+- **Security**: Never exposed to client JavaScript
+
+### Security Features
+- ✅ httpOnly cookies (XSS protection)
+- ✅ Encrypted JWT (with NEXTAUTH_SECRET)
+- ✅ Secure flag in production (HTTPS only)
+- ✅ SameSite attribute (CSRF protection)
+
+## 📁 Project Structure
+
+```
+.
+├── backend/
+│   ├── main.go              # Go Fiber server
+│   ├── go.mod
+│   └── go.sum
+├── src/
+│   ├── app/
+│   │   ├── api/auth/[...nextauth]/
+│   │   │   └── route.ts     # NextAuth API route
+│   │   ├── signin/
+│   │   │   └── page.tsx     # Sign-in page
+│   │   ├── page.tsx         # Dashboard (protected)
+│   │   └── layout.tsx       # Root layout
+│   ├── components/
+│   │   ├── ui.tsx           # Reusable UI components
+│   │   ├── AuthProvider.tsx # Session provider wrapper
+│   │   ├── LogoutButton.tsx # Client logout component
+│   │   └── TestBackendButton.tsx # API test component
+│   └── lib/
+│       └── auth.ts          # NextAuth configuration
+├── .env.local               # Environment variables (gitignored)
+├── .env.local.example       # Environment template
+└── tsconfig.json            # TypeScript configuration
+```
+
+## 🔌 API Endpoints
+
+### Backend API
+
+#### Get User Info
+```http
+GET http://localhost:8080/api/auth-services/v2/auth/get-userinfo
+Authorization: Bearer <access_token>
+```
+
+**Response:**
+```json
+{
+  "id": "123",
+  "email": "user@example.com",
+  "name": "John Doe",
+  "role": "admin"
+}
+```
+
+## 🧪 Testing
+
+### Test Authentication Flow
+1. Navigate to `http://localhost:3000`
+2. Click "Sign In with Cognito"
+3. Authenticate with your Cognito credentials
+4. You'll be redirected to the dashboard
+
+### Test Backend Integration
+1. On the dashboard, click "Test Backend API"
+2. The button will:
+   - Retrieve your access token
+   - Call the Go backend
+   - Display the response
+
+### Test Token Refresh
+1. Wait for the access token to expire (1 hour)
+2. Click "Test Backend API" again
+3. Token will auto-refresh transparently
+4. API call succeeds without re-login
+
+## 🚀 Production Deployment
+
+### Frontend (Vercel/AWS)
+```bash
+npm run build
+npm start
+```
+
+### Backend (Docker)
+```dockerfile
+FROM golang:1.25-alpine
+WORKDIR /app
+COPY backend/ .
+RUN go build -o main .
+CMD ["./main"]
+```
+
+### Environment Variables for Production
+- Set `NEXTAUTH_URL` to your production domain
+- Use strong `NEXTAUTH_SECRET` (generate with `openssl rand -base64 32`)
+- Configure Cognito callback URLs for production domain
+
+## 📚 Learn More
+
+- [Next.js Documentation](https://nextjs.org/docs)
+- [NextAuth.js Documentation](https://next-auth.js.org)
+- [AWS Cognito Documentation](https://docs.aws.amazon.com/cognito/)
+- [Go Fiber Documentation](https://docs.gofiber.io)
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Open a Pull Request
+
+## 📝 License
+
+This project is open source and available under the MIT License.

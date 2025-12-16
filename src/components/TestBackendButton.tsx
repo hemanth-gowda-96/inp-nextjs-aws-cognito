@@ -18,7 +18,13 @@ export const TestBackendButton = () => {
 
     try {
       // Get the access token from the session
-      const token = (session as any)?.accessToken || "dummy-token";
+      const token = (session as any)?.accessToken;
+
+      if (!token) {
+        setError("No access token available. Please sign in again.");
+        setLoading(false);
+        return;
+      }
 
       const response = await axios.get(
         "http://localhost:8080/api/auth-services/v2/auth/get-userinfo",

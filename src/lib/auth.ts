@@ -9,4 +9,18 @@ export const authOptions: NextAuthOptions = {
       issuer: process.env.COGNITO_ISSUER!,
     }),
   ],
+  callbacks: {
+    async jwt({ token, account }) {
+      // Store the access token in the JWT token on initial sign in
+      if (account) {
+        token.accessToken = account.access_token;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      // Expose the access token to the session
+      (session as any).accessToken = token.accessToken;
+      return session;
+    },
+  },
 };

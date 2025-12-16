@@ -16,6 +16,13 @@ export const TestBackendButton = () => {
     setError(null);
     setResult(null);
 
+    // Check for refresh token error
+    if ((session as any)?.error === "RefreshAccessTokenError") {
+      setError("Session expired. Please sign in again.");
+      setLoading(false);
+      return;
+    }
+
     try {
       // Get the access token from the session
       const token = (session as any)?.accessToken;
